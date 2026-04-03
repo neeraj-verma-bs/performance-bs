@@ -1,4 +1,4 @@
-import { USERS, REVIEW_CYCLES, PERSPECTIVES, OBJECTIVES, TASKS, COMMENTS } from './seed'
+import { DEPARTMENTS, USERS, REVIEW_CYCLES, USER_REVIEW_STATUSES, PERSPECTIVES, OBJECTIVES, TASKS, COMMENTS } from './seed'
 
 const STORAGE_KEY = 'bigstep_performance_data'
 const ID_KEY = 'bigstep_next_id'
@@ -19,8 +19,10 @@ function loadFromStorage() {
 
 function seedData() {
   return {
+    departments: clone(DEPARTMENTS),
     users: clone(USERS),
     reviewCycles: clone(REVIEW_CYCLES),
+    userReviewStatuses: clone(USER_REVIEW_STATUSES),
     perspectives: clone(PERSPECTIVES),
     objectives: clone(OBJECTIVES),
     tasks: clone(TASKS),
@@ -31,13 +33,15 @@ function seedData() {
 const stored = loadFromStorage()
 const store = stored || seedData()
 
-// Persist initial seed if first load
+// Migration: add missing fields for older localStorage data
+if (!store.departments) store.departments = clone(DEPARTMENTS)
+if (!store.userReviewStatuses) store.userReviewStatuses = clone(USER_REVIEW_STATUSES)
+
 if (!stored) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(store))
 }
 
-// ID counter — persist so IDs never collide across sessions
-let nextId = Number(localStorage.getItem(ID_KEY)) || 100
+let nextId = Number(localStorage.getItem(ID_KEY)) || 300
 
 export function generateId(prefix) {
   nextId += 1

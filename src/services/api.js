@@ -17,54 +17,134 @@ export function getUser(id) {
   return delay(user || null)
 }
 
+// --- Departments ---
+
+export function getDepartments() {
+  return delay(store.departments.map((d) => ({ ...d })))
+}
+
+export function createDepartment(name) {
+  const dept = { id: generateId('dept'), name }
+  store.departments.push(dept)
+  persist()
+  return delay({ ...dept })
+}
+
+export function updateDepartment(id, name) {
+  const dept = store.departments.find((d) => d.id === id)
+  if (!dept) throw new Error('Department not found')
+  dept.name = name
+  persist()
+  return delay({ ...dept })
+}
+
+export function deleteDepartment(id) {
+  const idx = store.departments.findIndex((d) => d.id === id)
+  if (idx === -1) throw new Error('Department not found')
+  // Cascade: delete objectives, tasks, comments for this department
+  const objIds = store.objectives.filter((o) => o.departmentId === id).map((o) => o.id)
+  const taskIds = store.tasks.filter((t) => objIds.includes(t.objectiveId)).map((t) => t.id)
+  store.comments = store.comments.filter((c) => !taskIds.includes(c.taskId))
+  store.tasks = store.tasks.filter((t) => !objIds.includes(t.objectiveId))
+  store.objectives = store.objectives.filter((o) => o.departmentId !== id)
+  store.departments.splice(idx, 1)
+  persist()
+  return delay(undefined)
+}
+
+// --- Hierarchy helpers ---
+
+export function getDirectReports(userId) {
+  return delay(store.users.filter((u) => u.managerId === userId).map((u) => ({ ...u })))
+}
+
+export function getAllReports(userId) {
+  const result = []
+  function collect(managerId) {
+    const reports = store.users.filter((u) => u.managerId === managerId)
+    for (const r of reports) {
+      result.push({ ...r })
+      collect(r.id)
+    }
+  }
+  collect(userId)
+  return delay(result)
+}
+
+export function isDirectManager(currentUserId, targetUserId) {
+  const target = store.users.find((u) => u.id === targetUserId)
+  return target?.managerId === currentUserId
+}
+
+export function isInManagementChain(currentUserId, targetUserId) {
+  let user = store.users.find((u) => u.id === targetUserId)
+  while (user && user.managerId) {
+    if (user.managerId === currentUserId) return true
+    user = store.users.find((u) => u.id === user.managerId)
+  }
+  return false
+}
+
 // --- Review Cycles ---
 
 export function getReviewCycles() {
   return delay([...store.reviewCycles])
 }
 
-export function getReviewCycle(id) {
-  const cycle = store.reviewCycles.find((c) => c.id === id)
-  return delay(cycle || null)
+export function getActiveCycle() {
+  return delay(store.reviewCycles[0] || null)
 }
 
-export function submitSelfRatings(cycleId, userId) {
-  const cycle = store.reviewCycles.find((c) => c.id === cycleId)
-  if (!cycle) throw new Error('Cycle not found')
-  const userObjIds = store.objectives.filter((o) => o.userId === userId).map((o) => o.id)
-  const userTasks = store.tasks.filter((t) => userObjIds.includes(t.objectiveId))
+// --- Per-user review status ---
+
+export function getUserReviewStatus(userId, cycleId) {
+  const status = store.userReviewStatuses.find(
+    (s) => s.userId === userId && s.cycleId === cycleId
+  )
+  return delay(status ? { ...status } : null)
+}
+
+export function submitSelfRatings(userId, cycleId) {
+  const status = store.userReviewStatuses.find(
+    (s) => s.userId === userId && s.cycleId === cycleId
+  )
+  if (!status) return Promise.reject(new Error('Review status not found'))
+  const userTasks = store.tasks.filter((t) => t.userId === userId)
   const unrated = userTasks.filter((t) => t.employeeRating == null)
   if (unrated.length > 0) {
-    return Promise.reject(new Error(`${unrated.length} tasks still need employee ratings`))
+    return Promise.reject(new Error(`${unrated.length} tasks still need self-ratings`))
   }
-  cycle.status = 'in_review'
-  cycle.employeeSubmittedAt = new Date().toISOString()
+  status.status = 'in_review'
+  status.employeeSubmittedAt = new Date().toISOString()
   persist()
-  return delay({ ...cycle })
+  return delay({ ...status })
 }
 
-export function signOff(cycleId, userId) {
-  const cycle = store.reviewCycles.find((c) => c.id === cycleId)
-  if (!cycle) throw new Error('Cycle not found')
-  const userObjIds = store.objectives.filter((o) => o.userId === userId).map((o) => o.id)
-  const userTasks = store.tasks.filter((t) => userObjIds.includes(t.objectiveId))
+export function signOff(userId, cycleId) {
+  const status = store.userReviewStatuses.find(
+    (s) => s.userId === userId && s.cycleId === cycleId
+  )
+  if (!status) return Promise.reject(new Error('Review status not found'))
+  const userTasks = store.tasks.filter((t) => t.userId === userId)
   const unrated = userTasks.filter((t) => t.managerRating == null)
   if (unrated.length > 0) {
     return Promise.reject(new Error(`${unrated.length} tasks still need manager ratings`))
   }
-  cycle.status = 'signed_off'
-  cycle.managerSignedOffAt = new Date().toISOString()
+  status.status = 'signed_off'
+  status.managerSignedOffAt = new Date().toISOString()
   persist()
-  return delay({ ...cycle })
+  return delay({ ...status })
 }
 
-export function reopenReview(cycleId) {
-  const cycle = store.reviewCycles.find((c) => c.id === cycleId)
-  if (!cycle) throw new Error('Cycle not found')
-  cycle.status = 'in_review'
-  cycle.managerSignedOffAt = null
+export function reopenReview(userId, cycleId) {
+  const status = store.userReviewStatuses.find(
+    (s) => s.userId === userId && s.cycleId === cycleId
+  )
+  if (!status) return Promise.reject(new Error('Review status not found'))
+  status.status = 'in_review'
+  status.managerSignedOffAt = null
   persist()
-  return delay({ ...cycle })
+  return delay({ ...status })
 }
 
 // --- Perspectives ---
@@ -97,38 +177,36 @@ export function deletePerspective(id) {
   const idx = store.perspectives.findIndex((p) => p.id === id)
   if (idx === -1) throw new Error('Perspective not found')
   const objIds = store.objectives.filter((o) => o.perspectiveId === id).map((o) => o.id)
+  const taskIds = store.tasks.filter((t) => objIds.includes(t.objectiveId)).map((t) => t.id)
+  store.comments = store.comments.filter((c) => !taskIds.includes(c.taskId))
   store.tasks = store.tasks.filter((t) => !objIds.includes(t.objectiveId))
-  store.comments = store.comments.filter(
-    (c) => !store.tasks.some((t) => objIds.includes(t.objectiveId) && t.id === c.taskId)
-  )
   store.objectives = store.objectives.filter((o) => o.perspectiveId !== id)
   store.perspectives.splice(idx, 1)
   persist()
   return delay(undefined)
 }
 
-// --- Objectives ---
+// --- Objectives (per department) ---
 
-export function getObjectives(perspectiveId) {
-  return delay(
-    store.objectives
-      .filter((o) => o.perspectiveId === perspectiveId)
-      .sort((a, b) => a.order - b.order)
-      .map((o) => ({ ...o }))
-  )
+export function getObjectives(perspectiveId, departmentId) {
+  let objs = store.objectives.filter((o) => o.perspectiveId === perspectiveId)
+  if (departmentId) objs = objs.filter((o) => o.departmentId === departmentId)
+  return delay(objs.sort((a, b) => a.order - b.order).map((o) => ({ ...o })))
 }
 
-export function getAllObjectives(userId) {
+export function getAllObjectives(departmentId) {
   let objs = store.objectives
-  if (userId) objs = objs.filter((o) => o.userId === userId)
+  if (departmentId) objs = objs.filter((o) => o.departmentId === departmentId)
   return delay(objs.sort((a, b) => a.order - b.order).map((o) => ({ ...o })))
 }
 
 export function createObjective(data) {
-  const existing = store.objectives.filter((o) => o.perspectiveId === data.perspectiveId && o.userId === data.userId)
+  const existing = store.objectives.filter(
+    (o) => o.perspectiveId === data.perspectiveId && o.departmentId === data.departmentId
+  )
   const objective = {
     id: generateId('obj'),
-    userId: data.userId || null,
+    departmentId: data.departmentId,
     perspectiveId: data.perspectiveId,
     title: data.title,
     description: data.description || '',
@@ -160,31 +238,26 @@ export function deleteObjective(id) {
   return delay(undefined)
 }
 
-// --- Tasks ---
+// --- Tasks (per user) ---
 
-export function getTasks(objectiveId) {
-  return delay(
-    store.tasks
-      .filter((t) => t.objectiveId === objectiveId)
-      .sort((a, b) => a.order - b.order)
-      .map((t) => ({ ...t }))
-  )
+export function getTasks(objectiveId, userId) {
+  let tasks = store.tasks.filter((t) => t.objectiveId === objectiveId)
+  if (userId) tasks = tasks.filter((t) => t.userId === userId)
+  return delay(tasks.sort((a, b) => a.order - b.order).map((t) => ({ ...t })))
 }
 
 export function getAllTasks(userId) {
   let tasks = store.tasks
-  if (userId) {
-    const userObjIds = store.objectives.filter((o) => o.userId === userId).map((o) => o.id)
-    tasks = tasks.filter((t) => userObjIds.includes(t.objectiveId))
-  }
+  if (userId) tasks = tasks.filter((t) => t.userId === userId)
   return delay(tasks.sort((a, b) => a.order - b.order).map((t) => ({ ...t })))
 }
 
 export function createTask(data) {
-  const existing = store.tasks.filter((t) => t.objectiveId === data.objectiveId)
+  const existing = store.tasks.filter((t) => t.objectiveId === data.objectiveId && t.userId === data.userId)
   const task = {
     id: generateId('task'),
     objectiveId: data.objectiveId,
+    userId: data.userId || null,
     title: data.title,
     weightage: data.weightage || 0,
     status: 'not_started',
