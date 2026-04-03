@@ -29,8 +29,8 @@ export default function EmployeeDashboard() {
     const [emp, persps, objs, allTasks] = await Promise.all([
       getUser(employeeId),
       getPerspectives(),
-      getAllObjectives(),
-      getAllTasks(),
+      getAllObjectives(employeeId),
+      getAllTasks(employeeId),
     ])
     setEmployee(emp)
     setPerspectives(persps)
@@ -59,7 +59,7 @@ export default function EmployeeDashboard() {
     if (type === 'employee') await setEmployeeRating(taskId, value)
     else if (type === 'manager') await setManagerRating(taskId, value)
     else if (type === 'final') await setFinalRating(taskId, value)
-    const allTasks = await getAllTasks()
+    const allTasks = await getAllTasks(employeeId)
     setTasks(allTasks)
   }
 

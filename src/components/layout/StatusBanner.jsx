@@ -25,9 +25,9 @@ export default function StatusBanner() {
   async function handleConfirm() {
     try {
       if (confirmAction === 'submit') {
-        await submitSelfRatings(activeCycle.id)
+        await submitSelfRatings(activeCycle.id, currentUser.id)
       } else if (confirmAction === 'signoff') {
-        await signOff(activeCycle.id)
+        await signOff(activeCycle.id, currentUser.id)
       } else if (confirmAction === 'reopen') {
         await reopenReview(activeCycle.id)
       }

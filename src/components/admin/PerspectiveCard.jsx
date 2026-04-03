@@ -69,12 +69,20 @@ export default function PerspectiveCard({ perspective, onUpdate, onDelete, disab
                 {perspective.weightage}%
               </span>
               {!disabled && (
-                <button
-                  onClick={(e) => { e.stopPropagation(); setEditing(true) }}
-                  className="text-sm text-blue-500 hover:text-blue-700"
-                >
-                  Edit
-                </button>
+                <>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setEditing(true) }}
+                    className="text-sm text-blue-500 hover:text-blue-700"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onDelete(perspective.id) }}
+                    className="text-sm text-red-400 hover:text-red-600"
+                  >
+                    Delete
+                  </button>
+                </>
               )}
             </div>
           </div>

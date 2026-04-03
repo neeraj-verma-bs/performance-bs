@@ -1,4 +1,4 @@
-import store, { generateId } from './store'
+import store, { generateId, persist } from './store'
 
 const DELAY = 150
 
@@ -28,27 +28,33 @@ export function getReviewCycle(id) {
   return delay(cycle || null)
 }
 
-export function submitSelfRatings(cycleId) {
+export function submitSelfRatings(cycleId, userId) {
   const cycle = store.reviewCycles.find((c) => c.id === cycleId)
   if (!cycle) throw new Error('Cycle not found')
-  const unrated = store.tasks.filter((t) => t.employeeRating == null)
+  const userObjIds = store.objectives.filter((o) => o.userId === userId).map((o) => o.id)
+  const userTasks = store.tasks.filter((t) => userObjIds.includes(t.objectiveId))
+  const unrated = userTasks.filter((t) => t.employeeRating == null)
   if (unrated.length > 0) {
     return Promise.reject(new Error(`${unrated.length} tasks still need employee ratings`))
   }
   cycle.status = 'in_review'
   cycle.employeeSubmittedAt = new Date().toISOString()
+  persist()
   return delay({ ...cycle })
 }
 
-export function signOff(cycleId) {
+export function signOff(cycleId, userId) {
   const cycle = store.reviewCycles.find((c) => c.id === cycleId)
   if (!cycle) throw new Error('Cycle not found')
-  const unrated = store.tasks.filter((t) => t.managerRating == null)
+  const userObjIds = store.objectives.filter((o) => o.userId === userId).map((o) => o.id)
+  const userTasks = store.tasks.filter((t) => userObjIds.includes(t.objectiveId))
+  const unrated = userTasks.filter((t) => t.managerRating == null)
   if (unrated.length > 0) {
     return Promise.reject(new Error(`${unrated.length} tasks still need manager ratings`))
   }
   cycle.status = 'signed_off'
   cycle.managerSignedOffAt = new Date().toISOString()
+  persist()
   return delay({ ...cycle })
 }
 
@@ -57,6 +63,7 @@ export function reopenReview(cycleId) {
   if (!cycle) throw new Error('Cycle not found')
   cycle.status = 'in_review'
   cycle.managerSignedOffAt = null
+  persist()
   return delay({ ...cycle })
 }
 
@@ -74,6 +81,7 @@ export function createPerspective(data) {
     order: store.perspectives.length,
   }
   store.perspectives.push(perspective)
+  persist()
   return delay({ ...perspective })
 }
 
@@ -81,6 +89,7 @@ export function updatePerspective(id, data) {
   const persp = store.perspectives.find((p) => p.id === id)
   if (!persp) throw new Error('Perspective not found')
   Object.assign(persp, data)
+  persist()
   return delay({ ...persp })
 }
 
@@ -94,6 +103,7 @@ export function deletePerspective(id) {
   )
   store.objectives = store.objectives.filter((o) => o.perspectiveId !== id)
   store.perspectives.splice(idx, 1)
+  persist()
   return delay(undefined)
 }
 
@@ -108,14 +118,17 @@ export function getObjectives(perspectiveId) {
   )
 }
 
-export function getAllObjectives() {
-  return delay(store.objectives.sort((a, b) => a.order - b.order).map((o) => ({ ...o })))
+export function getAllObjectives(userId) {
+  let objs = store.objectives
+  if (userId) objs = objs.filter((o) => o.userId === userId)
+  return delay(objs.sort((a, b) => a.order - b.order).map((o) => ({ ...o })))
 }
 
 export function createObjective(data) {
-  const existing = store.objectives.filter((o) => o.perspectiveId === data.perspectiveId)
+  const existing = store.objectives.filter((o) => o.perspectiveId === data.perspectiveId && o.userId === data.userId)
   const objective = {
     id: generateId('obj'),
+    userId: data.userId || null,
     perspectiveId: data.perspectiveId,
     title: data.title,
     description: data.description || '',
@@ -124,6 +137,7 @@ export function createObjective(data) {
     order: existing.length,
   }
   store.objectives.push(objective)
+  persist()
   return delay({ ...objective })
 }
 
@@ -131,6 +145,7 @@ export function updateObjective(id, data) {
   const obj = store.objectives.find((o) => o.id === id)
   if (!obj) throw new Error('Objective not found')
   Object.assign(obj, data)
+  persist()
   return delay({ ...obj })
 }
 
@@ -141,6 +156,7 @@ export function deleteObjective(id) {
   store.comments = store.comments.filter((c) => !taskIds.includes(c.taskId))
   store.tasks = store.tasks.filter((t) => t.objectiveId !== id)
   store.objectives.splice(idx, 1)
+  persist()
   return delay(undefined)
 }
 
@@ -155,8 +171,13 @@ export function getTasks(objectiveId) {
   )
 }
 
-export function getAllTasks() {
-  return delay(store.tasks.sort((a, b) => a.order - b.order).map((t) => ({ ...t })))
+export function getAllTasks(userId) {
+  let tasks = store.tasks
+  if (userId) {
+    const userObjIds = store.objectives.filter((o) => o.userId === userId).map((o) => o.id)
+    tasks = tasks.filter((t) => userObjIds.includes(t.objectiveId))
+  }
+  return delay(tasks.sort((a, b) => a.order - b.order).map((t) => ({ ...t })))
 }
 
 export function createTask(data) {
@@ -174,6 +195,7 @@ export function createTask(data) {
     finalRating: null,
   }
   store.tasks.push(task)
+  persist()
   return delay({ ...task })
 }
 
@@ -181,6 +203,7 @@ export function updateTask(id, data) {
   const task = store.tasks.find((t) => t.id === id)
   if (!task) throw new Error('Task not found')
   Object.assign(task, data)
+  persist()
   return delay({ ...task })
 }
 
@@ -189,6 +212,7 @@ export function deleteTask(id) {
   if (idx === -1) throw new Error('Task not found')
   store.comments = store.comments.filter((c) => c.taskId !== id)
   store.tasks.splice(idx, 1)
+  persist()
   return delay(undefined)
 }
 
@@ -198,6 +222,7 @@ export function setEmployeeRating(taskId, rating) {
   const task = store.tasks.find((t) => t.id === taskId)
   if (!task) throw new Error('Task not found')
   task.employeeRating = rating
+  persist()
   return delay({ ...task })
 }
 
@@ -205,6 +230,7 @@ export function setManagerRating(taskId, rating) {
   const task = store.tasks.find((t) => t.id === taskId)
   if (!task) throw new Error('Task not found')
   task.managerRating = rating
+  persist()
   return delay({ ...task })
 }
 
@@ -212,6 +238,7 @@ export function setFinalRating(taskId, rating) {
   const task = store.tasks.find((t) => t.id === taskId)
   if (!task) throw new Error('Task not found')
   task.finalRating = rating
+  persist()
   return delay({ ...task })
 }
 
@@ -235,5 +262,6 @@ export function addComment(taskId, authorId, text) {
     timestamp: new Date().toISOString(),
   }
   store.comments.push(comment)
+  persist()
   return delay({ ...comment })
 }

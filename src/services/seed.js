@@ -42,54 +42,72 @@ export const PERSPECTIVES = [
 ]
 
 export const OBJECTIVES = [
+  // --- Employee (Ananya) objectives ---
   {
-    id: 'obj-1',
-    perspectiveId: 'persp-1',
+    id: 'obj-1', userId: 'user-employee', perspectiveId: 'persp-1',
     title: 'Improve Customer Satisfaction',
     description: 'Increase NPS score by 15 points through improved support response times',
-    target: 'NPS 75+',
-    weightage: 60,
-    order: 0,
+    target: 'NPS 75+', weightage: 60, order: 0,
   },
   {
-    id: 'obj-2',
-    perspectiveId: 'persp-1',
+    id: 'obj-2', userId: 'user-employee', perspectiveId: 'persp-1',
     title: 'Reduce Churn Rate',
     description: 'Implement proactive retention program for at-risk accounts',
-    target: 'Churn < 3%',
-    weightage: 40,
-    order: 1,
+    target: 'Churn < 3%', weightage: 40, order: 1,
   },
   {
-    id: 'obj-3',
-    perspectiveId: 'persp-2',
+    id: 'obj-3', userId: 'user-employee', perspectiveId: 'persp-2',
     title: 'Complete Technical Certifications',
     description: 'Obtain AWS Solutions Architect and Kubernetes certifications',
-    target: '2 certifications',
-    weightage: 50,
-    order: 0,
+    target: '2 certifications', weightage: 50, order: 0,
   },
   {
-    id: 'obj-4',
-    perspectiveId: 'persp-2',
+    id: 'obj-4', userId: 'user-employee', perspectiveId: 'persp-2',
     title: 'Mentor Junior Developers',
     description: 'Lead weekly code review sessions and pair programming',
-    target: '4 sessions/month',
-    weightage: 50,
-    order: 1,
+    target: '4 sessions/month', weightage: 50, order: 1,
   },
   {
-    id: 'obj-5',
-    perspectiveId: 'persp-3',
+    id: 'obj-5', userId: 'user-employee', perspectiveId: 'persp-3',
     title: 'Improve Deployment Pipeline',
     description: 'Reduce deployment time and increase reliability',
-    target: 'Deploy time < 10min',
-    weightage: 100,
-    order: 0,
+    target: 'Deploy time < 10min', weightage: 100, order: 0,
+  },
+  // --- Manager (Rahul) objectives ---
+  {
+    id: 'obj-m1', userId: 'user-manager', perspectiveId: 'persp-1',
+    title: 'Drive Engineering Team Delivery',
+    description: 'Ensure on-time delivery of all Q1 engineering milestones',
+    target: '95% on-time', weightage: 50, order: 0,
+  },
+  {
+    id: 'obj-m2', userId: 'user-manager', perspectiveId: 'persp-1',
+    title: 'Improve Code Quality Standards',
+    description: 'Reduce production bugs by implementing stricter code review processes',
+    target: 'Bugs < 5/sprint', weightage: 50, order: 1,
+  },
+  {
+    id: 'obj-m3', userId: 'user-manager', perspectiveId: 'persp-2',
+    title: 'Leadership Development',
+    description: 'Complete advanced engineering management certification',
+    target: '1 certification', weightage: 60, order: 0,
+  },
+  {
+    id: 'obj-m4', userId: 'user-manager', perspectiveId: 'persp-2',
+    title: 'Build Team Culture',
+    description: 'Organize team retrospectives and knowledge sharing sessions',
+    target: '2 sessions/month', weightage: 40, order: 1,
+  },
+  {
+    id: 'obj-m5', userId: 'user-manager', perspectiveId: 'persp-3',
+    title: 'Optimize Resource Allocation',
+    description: 'Improve team utilization and reduce context switching',
+    target: 'Utilization > 85%', weightage: 100, order: 0,
   },
 ]
 
 export const TASKS = [
+  // --- Employee (Ananya) tasks ---
   {
     id: 'task-1', objectiveId: 'obj-1', title: 'Implement live chat support widget',
     weightage: 50, status: 'in_progress', dueDate: '2026-03-15', order: 0,
@@ -140,6 +158,57 @@ export const TASKS = [
     weightage: 50, status: 'in_progress', dueDate: '2026-03-10', order: 1,
     employeeRating: null, managerRating: null, finalRating: null,
   },
+  // --- Manager (Rahul) tasks ---
+  {
+    id: 'task-m1', objectiveId: 'obj-m1', title: 'Set up sprint tracking dashboard',
+    weightage: 40, status: 'completed', dueDate: '2026-02-01', order: 0,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m2', objectiveId: 'obj-m1', title: 'Conduct weekly delivery reviews with stakeholders',
+    weightage: 60, status: 'in_progress', dueDate: '2026-03-31', order: 1,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m3', objectiveId: 'obj-m2', title: 'Implement mandatory PR review policy',
+    weightage: 50, status: 'completed', dueDate: '2026-01-31', order: 0,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m4', objectiveId: 'obj-m2', title: 'Set up automated code quality gates in CI',
+    weightage: 50, status: 'in_progress', dueDate: '2026-03-15', order: 1,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m5', objectiveId: 'obj-m3', title: 'Enroll in Engineering Management Program',
+    weightage: 40, status: 'completed', dueDate: '2026-01-15', order: 0,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m6', objectiveId: 'obj-m3', title: 'Complete 6 out of 8 course modules',
+    weightage: 60, status: 'in_progress', dueDate: '2026-03-20', order: 1,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m7', objectiveId: 'obj-m4', title: 'Run biweekly team retrospectives',
+    weightage: 50, status: 'in_progress', dueDate: '2026-03-31', order: 0,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m8', objectiveId: 'obj-m4', title: 'Organize monthly tech talks',
+    weightage: 50, status: 'not_started', dueDate: '2026-03-31', order: 1,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m9', objectiveId: 'obj-m5', title: 'Audit current team allocation across projects',
+    weightage: 50, status: 'completed', dueDate: '2026-02-10', order: 0,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
+  {
+    id: 'task-m10', objectiveId: 'obj-m5', title: 'Implement focus time blocks policy',
+    weightage: 50, status: 'in_progress', dueDate: '2026-03-15', order: 1,
+    employeeRating: null, managerRating: null, finalRating: null,
+  },
 ]
 
 export const COMMENTS = [
@@ -157,5 +226,15 @@ export const COMMENTS = [
     id: 'comment-3', taskId: 'task-5', authorId: 'user-employee',
     text: 'Completed 8 out of 12 modules. On track for the February deadline.',
     timestamp: '2026-02-01T09:00:00Z',
+  },
+  {
+    id: 'comment-4', taskId: 'task-m1', authorId: 'user-manager',
+    text: 'Dashboard is live. Using Jira metrics for velocity tracking.',
+    timestamp: '2026-02-02T11:00:00Z',
+  },
+  {
+    id: 'comment-5', taskId: 'task-m3', authorId: 'user-manager',
+    text: 'PR review policy rolled out. All repos now require at least 1 approval.',
+    timestamp: '2026-02-01T16:00:00Z',
   },
 ]

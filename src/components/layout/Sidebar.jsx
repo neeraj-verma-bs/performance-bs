@@ -22,9 +22,14 @@ export default function Sidebar() {
           </NavLink>
         )}
         {currentUser?.role === 'manager' && (
-          <NavLink to={`/employee/user-employee/review`} className={linkClass}>
-            Employee Review
-          </NavLink>
+          <>
+            <NavLink to={`/employee/${currentUser.id}/review`} className={linkClass}>
+              My Review
+            </NavLink>
+            <NavLink to={`/employee/user-employee/review`} className={linkClass}>
+              Employee Review
+            </NavLink>
+          </>
         )}
         {currentUser?.role === 'employee' && (
           <NavLink to={`/employee/${currentUser.id}/review`} className={linkClass}>
