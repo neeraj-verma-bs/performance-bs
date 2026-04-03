@@ -51,7 +51,8 @@ export default function EmployeeDashboard() {
   }, [employeeId])
 
   useEffect(() => {
-    loadData()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadData().catch(console.error)
   }, [loadData])
 
   async function handleRate(taskId, type, value) {

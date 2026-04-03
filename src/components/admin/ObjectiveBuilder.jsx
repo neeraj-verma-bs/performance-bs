@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useReviewCycle } from '../../contexts/ReviewCycleContext'
 import { getPerspectives, createPerspective, updatePerspective, deletePerspective } from '../../services/api'
 import PerspectiveCard from './PerspectiveCard'
@@ -10,14 +10,15 @@ export default function ObjectiveBuilder() {
 
   const disabled = activeCycle?.status !== 'draft'
 
-  useEffect(() => {
-    loadPerspectives()
-  }, [])
-
-  async function loadPerspectives() {
+  const loadPerspectives = useCallback(async () => {
     const data = await getPerspectives()
     setPerspectives(data)
-  }
+  }, [])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadPerspectives()
+  }, [loadPerspectives])
 
   async function handleAddPerspective() {
     await createPerspective({ title: 'New Perspective', weightage: 0 })
