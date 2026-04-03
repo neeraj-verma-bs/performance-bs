@@ -4,6 +4,7 @@ import { ReviewCycleProvider } from './contexts/ReviewCycleContext'
 import LoginPage from './components/auth/LoginPage'
 import AppShell from './components/layout/AppShell'
 import ObjectiveBuilder from './components/admin/ObjectiveBuilder'
+import EmployeeDashboard from './components/employee/EmployeeDashboard'
 
 function App() {
   return (
@@ -14,7 +15,7 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<AppShell />}>
               <Route path="/admin/objectives" element={<ObjectiveBuilder />} />
-              <Route path="/employee/:employeeId/review" element={<div>Employee Dashboard (coming soon)</div>} />
+              <Route path="/employee/:employeeId/review" element={<EmployeeDashboard />} />
             </Route>
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
