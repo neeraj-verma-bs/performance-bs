@@ -86,12 +86,11 @@ function App() {
 function VersionSelector() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-gray-50 to-slate-50">
-      <div className="w-full max-w-2xl px-6">
+      <div className="w-full max-w-4xl px-6">
         <div className="mb-10 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 text-lg font-bold text-white shadow-lg shadow-orange-200">
-            B
+          <div className="mx-auto mb-4">
+            <img src="/logo.svg" alt="BigStep" className="h-10 mx-auto" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">BigStep Performance</h1>
           <p className="mt-2 text-sm text-gray-400">Choose a UI version to explore</p>
           <a href="/guide" className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-medium text-gray-500 shadow-sm ring-1 ring-gray-200 transition hover:ring-gray-300 hover:text-gray-700">
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" /></svg>

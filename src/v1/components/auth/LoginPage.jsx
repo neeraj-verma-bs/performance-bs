@@ -44,12 +44,9 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-orange-50/30 to-slate-50">
       <div className="w-full max-w-5xl px-6 py-12">
         <div className="mb-10 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 text-lg font-bold text-white shadow-lg shadow-orange-200">
-            B
+          <div className="mx-auto mb-4">
+            <img src="/logo.svg" alt="BigStep" className="h-10 mx-auto" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-            BigStep Performance
-          </h1>
           <p className="mt-2 text-sm text-gray-400">Select your profile to continue</p>
         </div>
 

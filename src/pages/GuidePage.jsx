@@ -67,8 +67,8 @@ export default function GuidePage() {
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
             Back to versions
           </Link>
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 text-xl font-bold text-white shadow-lg shadow-orange-200">
-            B
+          <div className="mx-auto mb-4">
+            <img src="/logo.svg" alt="BigStep" className="h-10 mx-auto" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">How to Use This Simulator</h1>
           <p className="mt-2 text-sm text-gray-400 max-w-lg mx-auto">

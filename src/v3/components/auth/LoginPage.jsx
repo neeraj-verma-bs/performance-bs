@@ -36,10 +36,9 @@ export default function LoginPage() {
       </div>
       <div className="relative z-10 w-full max-w-4xl px-6 py-16" style={{ fontFamily: 'Outfit, sans-serif' }}>
         <div className="mb-12 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg shadow-indigo-200">
-            <span className="text-xl font-bold text-white">B</span>
+          <div className="mx-auto mb-4">
+            <img src="/logo.svg" alt="BigStep" className="h-10 mx-auto" />
           </div>
-          <h1 className="text-4xl font-bold text-gray-900">BigStep</h1>
           <p className="mt-2 text-gray-400">Select your profile</p>
         </div>
 

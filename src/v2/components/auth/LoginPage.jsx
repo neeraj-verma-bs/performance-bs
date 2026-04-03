@@ -34,7 +34,9 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-stone-50">
       <div className="w-full max-w-4xl px-6 py-16">
         <div className="mb-12">
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-teal-700">Performance Hub</p>
+          <div className="mb-4">
+            <img src="/logo.svg" alt="BigStep" className="h-10" />
+          </div>
           <h1 className="mt-2 font-serif text-5xl font-bold text-stone-900" style={{ fontFamily: "'Instrument Serif', serif" }}>
             Welcome back.
           </h1>

@@ -31,14 +31,8 @@ export default function Sidebar() {
     <aside className="fixed left-4 top-4 bottom-4 z-20 flex w-64 flex-col rounded-3xl bg-white/60 p-4 shadow-xl shadow-indigo-100/50 backdrop-blur-xl ring-1 ring-white/80">
       {/* Brand */}
       <div className="mb-6 px-3 pt-2">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg shadow-indigo-200">
-            <span className="text-sm font-bold text-white" style={{ fontFamily: 'Outfit, sans-serif' }}>B</span>
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-gray-900" style={{ fontFamily: 'Outfit, sans-serif' }}>BigStep</h2>
-            <p className="text-[10px] font-medium text-gray-400">Performance Hub</p>
-          </div>
+        <div className="flex items-center">
+          <img src="/logo.svg" alt="BigStep" className="h-6" />
         </div>
         {activeCycle && (
           <div className="mt-4 rounded-2xl bg-indigo-50/80 px-3 py-2 text-center">

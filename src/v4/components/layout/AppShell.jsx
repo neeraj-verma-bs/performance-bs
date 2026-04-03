@@ -32,9 +32,8 @@ export default function AppShell() {
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 to-green-500 text-xs font-bold text-white">B</div>
-              <span className="text-sm font-bold text-gray-900">BigStep</span>
+            <div className="flex items-center">
+              <img src="/logo.svg" alt="BigStep" className="h-6" />
             </div>
             <nav className="flex items-center gap-1">
               {isAdmin && <NavLink to={`${basePath}/admin/objectives`} className={linkClass}>Objectives</NavLink>}

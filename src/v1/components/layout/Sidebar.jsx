@@ -27,12 +27,8 @@ export default function Sidebar() {
   return (
     <aside className="flex h-screen w-60 flex-col bg-slate-900">
       <div className="px-5 py-6">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-400 to-amber-500 text-sm font-bold text-white">B</div>
-          <div>
-            <h2 className="text-sm font-bold text-white tracking-tight">BigStep</h2>
-            <p className="text-[10px] font-medium text-slate-500 uppercase tracking-widest">Performance</p>
-          </div>
+        <div className="flex items-center">
+          <img src="/logo.svg" alt="BigStep" className="h-6 brightness-0 invert" />
         </div>
       </div>
       <nav className="flex-1 space-y-1 px-3">

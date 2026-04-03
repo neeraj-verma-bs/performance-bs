@@ -31,7 +31,9 @@ export default function LoginPage() {
       <div className="absolute left-0 top-0 h-96 w-96 rounded-full bg-emerald-100/50 blur-3xl" />
       <div className="relative z-10 w-full max-w-4xl px-6 py-16">
         <div className="mb-12">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-green-500 text-lg font-bold text-white shadow-lg shadow-emerald-200">B</div>
+          <div className="mb-4">
+            <img src="/logo.svg" alt="BigStep" className="h-10" />
+          </div>
           <h1 className="text-3xl font-bold text-gray-900">Welcome back</h1>
           <p className="mt-1 text-sm text-gray-400">Choose your profile to continue</p>
         </div>
