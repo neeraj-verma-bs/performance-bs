@@ -10,6 +10,7 @@ import { computeOverallScore } from '../../services/scoring'
 import EmployeeHeader from './EmployeeHeader'
 import KpiSummary from './KpiSummary'
 import PerspectiveBlock from './PerspectiveBlock'
+import ConversationDrawer from './ConversationDrawer'
 
 export default function EmployeeDashboard() {
   const { employeeId } = useParams()
@@ -109,6 +110,11 @@ export default function EmployeeDashboard() {
           />
         ))}
       </div>
+      <ConversationDrawer
+        task={selectedTask}
+        onClose={() => setSelectedTask(null)}
+        onCommentAdded={loadData}
+      />
     </div>
   )
 }
