@@ -1,8 +1,17 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
+import { AuthProvider } from './contexts/AuthContext'
+import LoginPage from './components/auth/LoginPage'
+
 function App() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <h1 className="text-3xl font-bold text-blue-600">Performance Tracker</h1>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 
