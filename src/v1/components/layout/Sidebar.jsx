@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { NavLink } from 'react-router'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useBasePath } from '../../../hooks/useBasePath'
-import { getDirectReports } from '../../../services/api'
+import { hasReportingSubordinates } from '../../../services/api'
 
 export default function Sidebar() {
   const { currentUser, logout } = useAuth()
@@ -11,7 +11,7 @@ export default function Sidebar() {
 
   useEffect(() => {
     if (currentUser && currentUser.role !== 'admin') {
-      getDirectReports(currentUser.id).then((r) => setHasReports(r.length > 0))
+      setHasReports(hasReportingSubordinates(currentUser.id)) // eslint-disable-line react-hooks/set-state-in-effect
     }
   }, [currentUser])
 
@@ -34,10 +34,16 @@ export default function Sidebar() {
       <nav className="flex-1 space-y-1 px-3">
         <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-600">Menu</p>
         {isAdmin && (
-          <NavLink to={`${basePath}/admin/objectives`} className={linkClass}>
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
-            Objective Builder
-          </NavLink>
+          <>
+            <NavLink to={`${basePath}/admin/objectives`} className={linkClass}>
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+              Objective Builder
+            </NavLink>
+            <NavLink to={`${basePath}/admin/hierarchy`} className={linkClass}>
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg>
+              Hierarchy
+            </NavLink>
+          </>
         )}
         {!isAdmin && (
           <NavLink to={`${basePath}/employee/${currentUser.id}/review`} className={linkClass}>

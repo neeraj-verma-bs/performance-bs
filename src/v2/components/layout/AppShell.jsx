@@ -3,7 +3,7 @@ import { useAuth } from '../../../contexts/AuthContext'
 import { useBasePath } from '../../../hooks/useBasePath'
 import { NavLink } from 'react-router'
 import { useState, useEffect } from 'react'
-import { getDirectReports } from '../../../services/api'
+import { hasReportingSubordinates } from '../../../services/api'
 
 export default function AppShell() {
   const { currentUser, logout } = useAuth()
@@ -12,7 +12,7 @@ export default function AppShell() {
 
   useEffect(() => {
     if (currentUser && currentUser.role !== 'admin') {
-      getDirectReports(currentUser.id).then((r) => setHasReports(r.length > 0))
+      setHasReports(hasReportingSubordinates(currentUser.id)) // eslint-disable-line react-hooks/set-state-in-effect
     }
   }, [currentUser])
 
@@ -34,6 +34,7 @@ export default function AppShell() {
             </a>
             <nav className="flex items-center gap-1">
               {isAdmin && <NavLink to={`${basePath}/admin/objectives`} className={navLink}>Objectives</NavLink>}
+              {isAdmin && <NavLink to={`${basePath}/admin/hierarchy`} className={navLink}>Hierarchy</NavLink>}
               {!isAdmin && <NavLink to={`${basePath}/employee/${currentUser.id}/review`} className={navLink}>My Review</NavLink>}
               {hasReports && <NavLink to={`${basePath}/team`} className={navLink}>Team</NavLink>}
             </nav>

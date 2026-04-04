@@ -25,6 +25,8 @@ import V3TeamPage from './v3/components/team/TeamPage'
 
 // Common pages
 import GuidePage from './pages/GuidePage'
+import HierarchyPage from './pages/HierarchyPage'
+import TeamHierarchyPage from './pages/TeamHierarchyPage'
 
 // V4 components (fresh green split-panel dashboard)
 import V4LoginPage from './v4/components/auth/LoginPage'
@@ -47,32 +49,36 @@ function App() {
             <Route path="/v1/login" element={<V1LoginPage/>} />
             <Route element={<V1AppShell/>}>
               <Route path="/v1/admin/objectives" element={<V1ObjectiveBuilder />} />
+              <Route path="/v1/admin/hierarchy" element={<HierarchyPage />} />
               <Route path="/v1/employee/:employeeId/review" element={<V1EmployeeDashboard />} />
-              <Route path="/v1/team" element={<V1TeamPage />} />
+              <Route path="/v1/team" element={<TeamHierarchyPage />} />
             </Route>
 
             {/* V2 — Warm Professional Teal */}
             <Route path="/v2/login" element={<V2LoginPage/>} />
             <Route element={<V2AppShell/>}>
               <Route path="/v2/admin/objectives" element={<V2ObjectiveBuilder />} />
+              <Route path="/v2/admin/hierarchy" element={<HierarchyPage />} />
               <Route path="/v2/employee/:employeeId/review" element={<V2EmployeeDashboard />} />
-              <Route path="/v2/team" element={<V2TeamPage />} />
+              <Route path="/v2/team" element={<TeamHierarchyPage />} />
             </Route>
 
             {/* V3 — Cool Neutral Indigo */}
             <Route path="/v3/login" element={<V3LoginPage/>} />
             <Route element={<V3AppShell/>}>
               <Route path="/v3/admin/objectives" element={<V3ObjectiveBuilder />} />
+              <Route path="/v3/admin/hierarchy" element={<HierarchyPage />} />
               <Route path="/v3/employee/:employeeId/review" element={<V3EmployeeDashboard />} />
-              <Route path="/v3/team" element={<V3TeamPage />} />
+              <Route path="/v3/team" element={<TeamHierarchyPage />} />
             </Route>
 
             {/* V4 — Fresh Green Split-Panel */}
             <Route path="/v4/login" element={<V4LoginPage/>} />
             <Route element={<V4AppShell/>}>
               <Route path="/v4/admin/objectives" element={<V4ObjectiveBuilder />} />
+              <Route path="/v4/admin/hierarchy" element={<HierarchyPage />} />
               <Route path="/v4/employee/:employeeId/review" element={<V4EmployeeDashboard />} />
-              <Route path="/v4/team" element={<V4TeamPage />} />
+              <Route path="/v4/team" element={<TeamHierarchyPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

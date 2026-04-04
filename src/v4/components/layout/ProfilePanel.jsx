@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useBasePath } from '../../../hooks/useBasePath'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useReviewCycle } from '../../../contexts/ReviewCycleContext'
 import { submitSelfRatings, signOff, reopenReview, isDirectManager } from '../../../services/api'
@@ -8,9 +7,8 @@ import ProgressRing from '../shared/ProgressRing'
 import ConfirmDialog from '../shared/ConfirmDialog'
 
 export default function ProfilePanel({ employee, manager, reviewStatus, overallScore, stats, employeeId, onStatusChange }) {
-  const { currentUser, logout } = useAuth()
+  const { currentUser } = useAuth()
   const { activeCycle } = useReviewCycle()
-  const basePath = useBasePath()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [confirmAction, setConfirmAction] = useState(null)
   const [error, setError] = useState('')

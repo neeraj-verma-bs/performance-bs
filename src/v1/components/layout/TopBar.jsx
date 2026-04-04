@@ -38,7 +38,7 @@ export default function TopBar() {
   }
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-gray-100 bg-white/80 px-6 backdrop-blur-sm">
+    <header className="flex h-16 items-center justify-between border-b border-gray-100 bg-white/80 px-6 backdrop-blur-sm relative z-[1000]">
       <div className="flex items-center gap-3">
         {activeCycle && (
           <span className="rounded-lg bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600 ring-1 ring-inset ring-gray-200">
@@ -62,7 +62,7 @@ export default function TopBar() {
           {showPicker && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setShowPicker(false)} />
-              <div className="absolute right-0 top-full z-40 mt-2 w-48 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-gray-100">
+              <div className="absolute right-0 top-full z-[1000] mt-2 w-48 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-gray-100">
                 <p className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-400">Color Theme</p>
                 {THEMES.map((theme) => (
                   <button

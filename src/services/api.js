@@ -52,6 +52,46 @@ export function deleteDepartment(id) {
   return delay(undefined)
 }
 
+// --- Projects ---
+
+export function getProjects() {
+  return delay(store.projects.map((p) => ({ ...p })))
+}
+
+export function getProject(id) {
+  const p = store.projects.find((p) => p.id === id)
+  return delay(p ? { ...p } : null)
+}
+
+// --- Project Assignments ---
+
+export function getProjectAssignments(projectId) {
+  return delay(store.projectAssignments.filter((a) => a.projectId === projectId).map((a) => ({ ...a })))
+}
+
+export function getUserProjects(userId) {
+  const assignments = store.projectAssignments.filter((a) => a.userId === userId)
+  return delay(assignments.map((a) => {
+    const project = store.projects.find((p) => p.id === a.projectId)
+    return { ...project, role: a.role, reportsTo: a.reportsTo }
+  }))
+}
+
+export function getProjectTeam(projectId) {
+  const assignments = store.projectAssignments.filter((a) => a.projectId === projectId)
+  return delay(assignments.map((a) => {
+    const user = store.users.find((u) => u.id === a.userId)
+    return { ...user, role: a.role, reportsTo: a.reportsTo, mt: a.mt, alerts: a.alerts }
+  }))
+}
+
+/** Check if currentUser is a PM for targetUser in any project */
+export function isProjectManager(currentUserId, targetUserId) {
+  return store.projectAssignments.some(
+    (a) => a.userId === targetUserId && a.reportsTo === currentUserId
+  )
+}
+
 // --- Hierarchy helpers ---
 
 export function getDirectReports(userId) {
@@ -71,6 +111,26 @@ export function getAllReports(userId) {
   return delay(result)
 }
 
+/** Synchronous — for nav visibility (any RM or PM subordinates). */
+function getAllReportsSync(userId) {
+  const result = []
+  function collect(managerId) {
+    const reports = store.users.filter((u) => u.managerId === managerId)
+    for (const r of reports) {
+      result.push(r)
+      collect(r.id)
+    }
+  }
+  collect(userId)
+  return result
+}
+
+/** True if user has reporting-manager descendants or project downlines (someone has reportsTo = user). */
+export function hasReportingSubordinates(userId) {
+  if (getAllReportsSync(userId).length > 0) return true
+  return store.projectAssignments.some((a) => a.reportsTo === userId)
+}
+
 export function isDirectManager(currentUserId, targetUserId) {
   const target = store.users.find((u) => u.id === targetUserId)
   return target?.managerId === currentUserId
@@ -82,6 +142,16 @@ export function isInManagementChain(currentUserId, targetUserId) {
     if (user.managerId === currentUserId) return true
     user = store.users.find((u) => u.id === user.managerId)
   }
+  return false
+}
+
+/** Synchronous — who may open another employee’s review (deep link). Self, admin, RM chain above target, or PM of target in a project. */
+export function canViewEmployeeReview(viewerId, viewerRole, targetEmployeeId) {
+  if (!viewerId || !targetEmployeeId) return false
+  if (viewerId === targetEmployeeId) return true
+  if (viewerRole === 'admin') return true
+  if (isInManagementChain(viewerId, targetEmployeeId)) return true
+  if (isProjectManager(viewerId, targetEmployeeId)) return true
   return false
 }
 

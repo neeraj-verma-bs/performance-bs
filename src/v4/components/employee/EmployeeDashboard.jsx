@@ -1,12 +1,13 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useCallback } from 'react'
-import { useParams } from 'react-router'
+import { useParams, Link, Navigate } from 'react-router'
 import { useAuth } from '../../../contexts/AuthContext'
+import { useBasePath } from '../../../hooks/useBasePath'
 import { useReviewCycle } from '../../../contexts/ReviewCycleContext'
 import {
   getUser, getPerspectives, getAllObjectives, getAllTasks, getComments,
   setEmployeeRating, setManagerRating, setFinalRating,
-  getUserReviewStatus, isDirectManager, getDepartments,
+  getUserReviewStatus, isDirectManager, getDepartments, canViewEmployeeReview,
 } from '../../../services/api'
 import { computeOverallScore } from '../../../services/scoring'
 import ProfilePanel from '../layout/ProfilePanel'
@@ -17,6 +18,7 @@ import ConversationDrawer from './ConversationDrawer'
 export default function EmployeeDashboard() {
   const { employeeId } = useParams()
   const { currentUser } = useAuth()
+  const basePath = useBasePath()
   const { activeCycle } = useReviewCycle()
 
   const [employee, setEmployee] = useState(null)
@@ -31,7 +33,8 @@ export default function EmployeeDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard')
 
   const loadData = useCallback(async () => {
-    if (!activeCycle) return
+    if (!activeCycle || !currentUser) return
+    if (!canViewEmployeeReview(currentUser.id, currentUser.role, employeeId)) return
     const emp = await getUser(employeeId)
     if (!emp) return
     setEmployee(emp)
@@ -55,7 +58,7 @@ export default function EmployeeDashboard() {
     const counts = {}
     for (const task of allTasks) { const c = await getComments(task.id); counts[task.id] = c.length }
     setCommentCounts(counts)
-  }, [employeeId, activeCycle?.id])
+  }, [employeeId, activeCycle?.id, currentUser])
 
   useEffect(() => { loadData().catch(console.error) }, [loadData])
 
@@ -66,6 +69,10 @@ export default function EmployeeDashboard() {
     setTasks(await getAllTasks(employeeId))
   }
 
+  if (!currentUser) return null
+  if (!canViewEmployeeReview(currentUser.id, currentUser.role, employeeId)) {
+    return <Navigate to={`${basePath}/employee/${currentUser.id}/review`} replace />
+  }
   if (!employee || !activeCycle || !reviewStatus) return null
 
   const objectivesByPerspId = {}
@@ -90,6 +97,12 @@ export default function EmployeeDashboard() {
         stats={{ tasksCompleted: completedTasks, pendingReviews, totalObjectives: objectives.length, objectivesCompletedPct }} />
 
       <div className="flex-1 min-w-0">
+        {!isOwner && (
+          <Link to={`${basePath}/team`} className="mb-4 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-gray-500 ring-1 ring-gray-200 transition hover:bg-emerald-50 hover:text-emerald-700">
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+            Back to View Members
+          </Link>
+        )}
         {/* Tabs */}
         <div className="mb-6 flex gap-1 rounded-xl bg-gray-100 p-1 w-fit">
           {['dashboard', 'objectives'].map((tab) => (
